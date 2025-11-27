@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Master Pro v14 - Professional Color Palette Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --bg: #0f172a;
+            --surface: #1a202c;
+            --surface-light: #2d3748;
+            --text: #f1f5f9;
+            --text-light: #cbd5e1;
+            --border: #334155;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1f35 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(26, 32, 44, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 0;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .btn-login {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-login:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: var(--primary);
+            color: var(--accent);
+        }
+        
+        .btn-signup {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        
+        .btn-signup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        
+        .tool-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+        
+        .tool-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .tool-card:hover::before { transform: scaleX(1); }
+        
+        .tool-icon { font-size: 32px; margin-bottom: 12px; }
+        .tool-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+        .tool-description { font-size: 13px; color: var(--text-light); margin-bottom: 16px; line-height: 1.5; }
+        .tool-badge { display: inline-block; background: rgba(240, 147, 251, 0.2); color: var(--accent); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; }
+        
+        .tool-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+        
+        .tool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 1200px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: var(--accent);
+            transform: rotate(90deg);
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+            100% { background-position: 0% center; }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 16px; }
+            .nav-links { gap: 16px; flex-wrap: wrap; justify-content: center; }
+            .tools-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🎨 Color Master Pro v14</div>
+        <div class="nav-links">
+            <button class="nav-link active" onclick="switchTab('araçlar')">🚀 ARAÇLAR</button>
+            <button class="nav-link" onclick="switchTab('keşfet')">🔍 KEŞFET</button>
+            <button class="nav-link" onclick="switchTab('profesyonel')">⭐ PROFESYONEL</button>
+        </div>
+        <div class="auth-buttons">
+            <button class="btn btn-login">Giriş</button>
+            <button class="btn btn-signup">Kaydol</button>
+        </div>
+    </div>
+
+    <div style="text-align: center; padding: 60px 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%); border-radius: 24px; margin: 40px 20px;">
+        <h1 style="font-size: 56px; font-weight: 900; margin-bottom: 16px;">
+            <span style="background: linear-gradient(90deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #ec4899 75%, #667eea 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient-shift 3s ease infinite; display: inline-block;">
+                COLOR MASTER PRO v14
+            </span>
+        </h1>
+        <p style="font-size: 18px; color: var(--text-light);">Profesyonel Renk Paleti Tasarım Aracı</p>
+    </div>
+
+    <div class="container">
+        <div id="araçlar" class="content-section active">
+            <h2 style="font-size: 32px; margin-bottom: 32px;">🛠️ Araçlar</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-icon">🎨</div>
+                    <div class="tool-title">Palet Oluşturucu</div>
+                    <div class="tool-description">5 kolonlu Coolors tarzı palet, lock, space ile random</div>
+                    <button class="tool-btn" onclick="openTool('palet')">Başla</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-badge">PREMIUM</div>
+                    <div class="tool-icon">📸</div>
+                    <div class="tool-title">Görüntü Seçici</div>
+                    <div class="tool-description">JPG, PNG, WebP, TIFF, BMP, GIF - Renk çıkart</div>
+                    <button class="tool-btn" onclick="openTool('goruntu')">Başla</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-badge">PREMIUM</div>
+                    <div class="tool-icon">🖼️</div>
+                    <div class="tool-title">Palet Görselleştirici</div>
+                    <div class="tool-description">6 şablon + Dosya renklendirme (PPT, PDF)</div>
+                    <button class="tool-btn" onclick="openTool('gorsel')">Başla</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🔷</div>
+                    <div class="tool-title">Tailwind CSS</div>
+                    <div class="tool-description">Özelleştir, önizle, kopyala/indir</div>
+                    <button class="tool-btn" onclick="openTool('tailwind')">Başla</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📈</div>
+                    <div class="tool-title">2025 Trend Renkler</div>
+                    <div class="tool-description">30+ popüler renk isim ve detaylarıyla</div>
+                    <button class="tool-btn" onclick="openTool('trend')">Keşfet</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">⚖️</div>
+                    <div class="tool-title">Renk Kontrastı</div>
+                    <div class="tool-description">WCAG 2.1 standartlarına uygun kontrol</div>
+                    <button class="tool-btn" onclick="openTool('kontrast')">Kontrol Et</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-badge">PREMIUM</div>
+                    <div class="tool-icon">🎯</div>
+                    <div class="tool-title">Renk Seçici</div>
+                    <div class="tool-description">Görüntüden renk seç, HEX/RGB/HSL al</div>
+                    <button class="tool-btn" onclick="openTool('secici')">Başla</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-badge">PREMIUM</div>
+                    <div class="tool-icon">🤖</div>
+                    <div class="tool-title">COLBOT AI</div>
+                    <div class="tool-description">Yapay zeka renk asistanı, soru sor</div>
+                    <button class="tool-btn" onclick="openTool('colbot')">Sohbet</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="keşfet" class="content-section">
+            <h2 style="font-size: 32px; margin-bottom: 32px;">🔍 Keşfet</h2>
+            <p style="color: var(--text-light); text-align: center;">Yakında daha fazla araç eklenecek...</p>
+        </div>
+
+        <div id="profesyonel" class="content-section">
+            <h2 style="font-size: 32px; margin-bottom: 32px;">⭐ Premium Hesap</h2>
+            <p style="text-align: center; color: var(--text-light);">Tüm Premium özellikleri keşfet - ₺49/ay</p>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal-palet" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('palet')">✕</button>
+            <h2 style="margin-bottom: 24px;">🎨 Palet Oluşturucu</h2>
+            <p style="color: var(--text-light); font-size: 13px; margin-bottom: 16px;">💡 <strong>Space</strong> tuşuna basarak yeni palet oluştur, <strong>🔒 Kilitle</strong> butonuyla renkleri sabitle</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 12px; font-weight: 700; font-size: 14px;">Temel Renk</label>
+                        <input type="color" id="baseColorInput" value="#667eea" style="width: 100%; height: 100px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer;">
+                    </div>
+                    <button class="tool-btn" onclick="generatePalette()">✨ Yeni Palet Oluştur</button>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 16px; color: var(--accent);">Palet (5 Renk)</h3>
+                    <div id="paletteOutput" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-goruntu" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('goruntu')">✕</button>
+            <h2 style="margin-bottom: 20px;">📸 Görüntü Seçici</h2>
+            <input type="file" accept=".jpg,.jpeg,.png,.webp,.tiff,.bmp,.gif,image/*" style="display: block; margin: 16px 0; padding: 12px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer;">
+            <p style="color: var(--text-light); font-size: 12px; margin-bottom: 16px;">JPG, PNG, WebP, TIFF, BMP, GIF - Görüntüyü yükle ve dominant renkler otomatik çıkacak</p>
+            <div id="extractedColorsBox" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;"></div>
+        </div>
+    </div>
+
+    <div id="modal-gorsel" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('gorsel')">✕</button>
+            <h2 style="margin-bottom: 20px;">🖼️ Palet Görselleştirici</h2>
+            <div style="margin-bottom: 20px;">
+                <h3 style="margin-bottom: 12px;">Şablonlar</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                    <button class="tool-btn" style="padding: 12px;">Web Tasarımı</button>
+                    <button class="tool-btn" style="padding: 12px;">UI/UX</button>
+                    <button class="tool-btn" style="padding: 12px;">Basım</button>
+                </div>
+            </div>
+            <div style="padding: 20px; background: var(--surface-light); border-radius: 8px;">
+                <h3 style="margin-bottom: 12px;">Dosya Renklendirme (Premium)</h3>
+                <p style="color: var(--text-light); font-size: 12px; margin: 0;">PPT, PPTX, PDF, XLS, DOC dosyalarını yükleyip otomatik renklendir</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-tailwind" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('tailwind')">✕</button>
+            <h2 style="margin-bottom: 20px;">🔷 Tailwind CSS</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600;">Primary</label>
+                    <input type="color" value="#667eea" style="width: 100%; height: 40px; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600;">Secondary</label>
+                    <input type="color" value="#764ba2" style="width: 100%; height: 40px; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600;">Accent</label>
+                    <input type="color" value="#f093fb" style="width: 100%; height: 40px; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600;">Success</label>
+                    <input type="color" value="#10b981" style="width: 100%; height: 40px; border-radius: 6px;">
+                </div>
+            </div>
+            <textarea style="width: 100%; height: 200px; padding: 12px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: monospace; font-size: 12px;">module.exports = {
+  theme: {
+    colors: {
+      primary: '#667eea',
+      secondary: '#764ba2',
+      accent: '#f093fb',
+      success: '#10b981',
+    }
+  }
+}</textarea>
+            <button class="tool-btn" style="margin-top: 16px;" onclick="copyCode()">📋 Kopyala</button>
+        </div>
+    </div>
+
+    <div id="modal-trend" class="modal">
+        <div class="modal-content" style="max-width: 1200px;">
+            <button class="modal-close" onclick="closeModal('trend')">✕</button>
+            <h2 style="margin-bottom: 20px;">📈 2025 Trend Renkler</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px;" id="trendColors"></div>
+        </div>
+    </div>
+
+    <div id="modal-kontrast" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('kontrast')">✕</button>
+            <h2 style="margin-bottom: 20px;">⚖️ Renk Kontrastı (WCAG 2.1)</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Arka Plan Rengi</label>
+                    <input type="color" id="bgColor" value="#ffffff" style="width: 100%; height: 80px; border-radius: 8px; cursor: pointer;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Metin Rengi</label>
+                    <input type="color" id="textColor" value="#000000" style="width: 100%; height: 80px; border-radius: 8px; cursor: pointer;">
+                </div>
+            </div>
+            <button class="tool-btn" onclick="checkContrast()">🔍 Kontrastı Kontrol Et</button>
+            <div id="contrastResult" style="margin-top: 16px; padding: 16px; background: var(--surface-light); border-radius: 8px; display: none;"></div>
+        </div>
+    </div>
+
+    <div id="modal-secici" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('secici')">✕</button>
+            <h2 style="margin-bottom: 20px;">🎯 Renk Seçici</h2>
+            <input type="file" accept="image/*" style="display: block; margin: 16px 0;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                anvas id="pickerCanvas" style="border-radius: 8px; border: 1px solid var(--border); display: none;"></canvas>
+                <div>
+                    <h3 style="margin-bottom: 12px;">Renk Bilgisi</h3>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+                        <input type="text" value="#667eea" style="padding: 8px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: monospace; font-size: 12px;" readonly>
+                        <input type="text" value="rgb(102, 126, 234)" style="padding: 8px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: monospace; font-size: 12px;" readonly>
+                        <input type="text" value="hsl(235, 67%, 66%)" style="padding: 8px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: monospace; font-size: 12px;" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-colbot" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <button class="modal-close" onclick="closeModal('colbot')">✕</button>
+            <h2 style="margin-bottom: 20px;">🤖 COLBOT Renk Asistanı</h2>
+            <div id="colbotChat" style="background: var(--surface-light); border-radius: 8px; padding: 16px; height: 300px; overflow-y: auto; margin: 16px 0; display: flex; flex-direction: column; gap: 12px;">
+                <div style="padding: 12px; background: rgba(102, 126, 234, 0.2); border-radius: 8px;">
+                    <p style="margin: 0; color: var(--accent); font-weight: 600; margin-bottom: 4px;">🤖 COLBOT</p>
+                    <p style="margin: 0; color: var(--text); font-size: 13px;">Merhaba! Renk seçimi, palet tasarımı ve trendler hakkında soru sor.</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 50px; gap: 12px;">
+                <input type="text" id="colbotInput" placeholder="Soru yazın..." style="padding: 12px; background: var(--surface-light); border: 1px solid var(--border); border-radius: 8px; color: var(--text);">
+                <button class="tool-btn" onclick="askColbot()">→</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SEKME GEÇİŞİ
+        function switchTab(tab) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // MODAL AÇ / KAPAT
+        function openTool(tool) {
+            const map = {
+                'palet': 'modal-palet',
+                'goruntu': 'modal-goruntu',
+                'gorsel' : 'modal-gorsel',
+                'tailwind': 'modal-tailwind',
+                'trend': 'modal-trend',
+                'kontrast': 'modal-kontrast',
+                'secici': 'modal-secici',
+                'colbot': 'modal-colbot'
+            };
+            if (map[tool]) {
+                document.getElementById(map[tool]).classList.add('active');
+                if (tool === 'trend') loadTrendColors();
+                if (tool === 'palet') generatePalette();
+            }
+        }
+
+        function closeModal(tool) {
+            const map = {
+                'palet': 'modal-palet',
+                'goruntu': 'modal-goruntu',
+                'gorsel' : 'modal-gorsel',
+                'tailwind': 'modal-tailwind',
+                'trend': 'modal-trend',
+                'kontrast': 'modal-kontrast',
+                'secici': 'modal-secici',
+                'colbot': 'modal-colbot'
+            };
+            if (map[tool]) document.getElementById(map[tool]).classList.remove('active');
+        }
+
+        /* =========================
+           A) COOLORS TARZI PALET
+           5 kolon, lock, space
+        ==========================*/
+
+        const PALETTE_SIZE = 5;
+        let paletteLocks = Array(PALETTE_SIZE).fill(false);
+        let currentPalette = Array(PALETTE_SIZE).fill('#667eea');
+
+        // Rastgele HEX renk
+        function randomColor() {
+            return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+        }
+
+        // Space bar ile yenile
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                const anyModalOpen = document.querySelector('.modal.active');
+                if (anyModalOpen && anyModalOpen.id === 'modal-palet') {
+                    e.preventDefault();
+                    generatePalette(true);
+                }
+            }
+        });
+
+        // Paleti üret (ilk açılışta veya space ile)
+        function generatePalette(fromKeyboard = false) {
+            const base = document.getElementById('baseColorInput') ? document.getElementById('baseColorInput').value : '#667eea';
+            // İlk üretimde base'i ilk kolona koy
+            if (!fromKeyboard) {
+                currentPalette[0] = base.toUpperCase();
+            }
+            for (let i = 0; i < PALETTE_SIZE; i++) {
+                if (paletteLocks[i]) continue;
+                if (i === 0 && !fromKeyboard) continue; // base sabit kalsın
+                currentPalette[i] = randomColor();
+            }
+            renderPalette();
+        }
+
+        // HEX -> {r,g,b}
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            if (hex.length === 3) {
+                hex = hex.split('').map(x => x + x).join('');
+            }
+            const num = parseInt(hex, 16);
+            return {
+                r: (num >> 16) & 255,
+                g: (num >> 8) & 255,
+                b: num & 255
+            };
+        }
+
+        // Kilit toggle
+        function toggleLock(index) {
+            paletteLocks[index] = !paletteLocks[index];
+            renderPalette();
+        }
+
+        // Paleti ekrana bas
+        function renderPalette() {
+            const container = document.getElementById('paletteOutput');
+            if (!container) return;
+
+            container.innerHTML = currentPalette.map((c, i) => {
+                const { r, g, b } = hexToRgb(c);
+                const rgbText = `rgb(${r}, ${g}, ${b})`;
+                const locked = paletteLocks[i];
+                return `
+                    <div style="text-align: center; border-radius: 10px; overflow: hidden; background: var(--surface-light); border: 1px solid var(--border);">
+                        <div style="width: 100%; height: 80px; background: ${c};"></div>
+                        <div style="padding: 8px;">
+                            <div style="font-size: 12px; font-family: monospace; margin-bottom: 4px;">${c}</div>
+                            <div style="font-size: 11px; font-family: monospace; color: var(--text-light); margin-bottom: 6px;">${rgbText}</div>
+                            <button onclick="toggleLock(${i})"
+                                style="padding: 4px 8px; font-size: 11px; border-radius: 999px; border: 1px solid var(--border); background: ${locked ? 'rgba(16,185,129,0.1)' : 'transparent'}; color: ${locked ? '#10b981' : 'var(--text-light)'}; cursor: pointer;">
+                                ${locked ? '🔒 Kilitli' : '🔓 Kilitle'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================
+           B) GÖRÜNTÜ SEÇİCİ
+           Dominant renkleri çıkar
+        ==========================*/
+
+        const imageInput = document.querySelector('#modal-goruntu input[type="file"]');
+        let imgCanvas, imgCtx;
+
+        if (imageInput) {
+            imageInput.addEventListener('change', handleImageUpload);
+            imgCanvas = document.createElement('canvas');
+            imgCtx = imgCanvas.getContext('2d');
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    // Küçük boyutta çiz (performans için)
+                    const maxW = 200;
+                    const ratio = img.width > maxW ? maxW / img.width : 1;
+                    imgCanvas.width = img.width * ratio;
+                    imgCanvas.height = img.height * ratio;
+                    imgCtx.drawImage(img, 0, 0, imgCanvas.width, imgCanvas.height);
+                    extractDominantColors();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function extractDominantColors() {
+            const imageData = imgCtx.getImageData(0, 0, imgCanvas.width, imgCanvas.height);
+            const data = imageData.data;
+            const colorCount = {};
+            const step = 8; // her pikseli değil, aralıklı örnekle
+
+            for (let i = 0; i < data.length; i += 4 * step) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                const a = data[i + 3];
+                if (a < 200) continue; // çok transparanları at
+
+                // 16'lık grid'e quantize et
+                const qr = Math.round(r / 16) * 16;
+                const qg = Math.round(g / 16) * 16;
+                const qb = Math.round(b / 16) * 16;
+                const key = `${qr},${qg},${qb}`;
+                colorCount[key] = (colorCount[key] || 0) + 1;
+            }
+
+            const sorted = Object.entries(colorCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8); // en dominant 8 renk
+
+            const html = sorted.map(([rgb]) => {
+                const [r, g, b] = rgb.split(',').map(Number);
+                const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+                const rgbText = `rgb(${r}, ${g}, ${b})`;
+                return `
+                    <div style="text-align:center; border-radius:10px; overflow:hidden; background:var(--surface-light); border:1px solid var(--border);">
+                        <div style="width:100%; height:60px; background:${hex};"></div>
+                        <div style="padding:8px;">
+                            <div style="font-size:12px; font-family:monospace;">${hex}</div>
+                            <div style="font-size:11px; font-family:monospace; color:var(--text-light);">${rgbText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const colorsBox = document.getElementById('extractedColorsBox');
+            if (colorsBox) {
+                colorsBox.innerHTML = html;
+            }
+        }
+
+        /* =========================
+           C) GERÇEK KONTRAST HESABI
+           WCAG 2.1 AA / AAA
+        ==========================*/
+
+        function hexToLuminance(hex) {
+            const { r, g, b } = hexToRgb(hex);
+            const srgb = [r, g, b].map(v => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+        }
+
+        function getContrastRatio(hex1, hex2) {
+            const L1 = hexToLuminance(hex1);
+            const L2 = hexToLuminance(hex2);
+            const light = Math.max(L1, L2);
+            const dark = Math.min(L1, L2);
+            return (light + 0.05) / (dark + 0.05);
+        }
+
+        function checkContrast() {
+            const bg = document.getElementById('bgColor').value;
+            const text = document.getElementById('textColor').value;
+            const ratio = getContrastRatio(bg, text);
+            const ratioText = ratio.toFixed(2) + ':1';
+
+            let aaNormal = ratio >= 4.5;
+            let aaLarge = ratio >= 3;
+            let aaaNormal = ratio >= 7;
+            let aaaLarge = ratio >= 4.5;
+
+            const result = document.getElementById('contrastResult');
+            result.style.display = 'block';
+            result.innerHTML = `
+                <div style="margin-bottom:8px; font-size:16px; font-weight:700;">
+                    <strong>Kontrast Oranı:</strong> <span style="color:var(--accent)">${ratioText}</span>
+                </div>
+                <div style="font-size:13px; line-height:1.8;">
+                    <div>✓ AA Normal (4.5:1): ${aaNormal ? '<span style="color:#10b981">✅ Geçti</span>' : '<span style="color:#ef4444">❌ Kaldı</span>'}</div>
+                    <div>✓ AA Large (3.0:1): ${aaLarge ? '<span style="color:#10b981">✅ Geçti</span>' : '<span style="color:#ef4444">❌ Kaldı</span>'}</div>
+                    <div>✓ AAA Normal (7.0:1): ${aaaNormal ? '<span style="color:#10b981">✅ Geçti</span>' : '<span style="color:#ef4444">❌ Kaldı</span>'}</div>
+                    <div>✓ AAA Large (4.5:1): ${aaaLarge ? '<span style="color:#10b981">✅ Geçti</span>' : '<span style="color:#ef4444">❌ Kaldı</span>'}</div>
+                </div>
+            `;
+        }
+
+        /* =========================
+           DİĞERLERİ (Trend, Tailwind, COLBOT)
+        ==========================*/
+
+        function loadTrendColors() {
+            const colors = [
+                {name: 'Viva Magenta', hex: '#B81D13'},
+                {name: 'Sky Blue', hex: '#0080FF'},
+                {name: 'Olive Green', hex: '#808000'},
+                {name: 'Coral Pink', hex: '#FF7F50'},
+                {name: 'Deep Purple', hex: '#4B0082'},
+                {name: 'Gold', hex: '#FFD700'},
+                {name: 'Teal', hex: '#008080'},
+                {name: 'Burnt Orange', hex: '#CC5500'},
+                {name: 'Sage Green', hex: '#9CAF88'},
+                {name: 'Steel Blue', hex: '#4682B4'},
+                {name: 'Mauve', hex: '#E0B0FF'},
+                {name: 'Terracotta', hex: '#E2725B'},
+                {name: 'Navy', hex: '#000080'},
+                {name: 'Cream', hex: '#FFFDD0'},
+                {name: 'Plum', hex: '#DDA0DD'},
+                {name: 'Ochre', hex: '#CC7000'},
+                {name: 'Charcoal', hex: '#36454F'},
+                {name: 'Blush Pink', hex: '#FFB6C1'},
+                {name: 'Emerald', hex: '#50C878'},
+                {name: 'Bronze', hex: '#CD7F32'},
+                {name: 'Lavender', hex: '#E6E6FA'},
+                {name: 'Rust', hex: '#B7410E'},
+                {name: 'Seafoam', hex: '#93E9BE'},
+                {name: 'Slate', hex: '#708090'},
+                {name: 'Peach', hex: '#FFDAB9'},
+                {name: 'Cyan', hex: '#00FFFF'},
+                {name: 'Maroon', hex: '#800000'},
+                {name: 'Mint', hex: '#98FF98'},
+                {name: 'Indigo', hex: '#4B0082'},
+                {name: 'Champagne', hex: '#F7E7CE'}
+            ];
+            
+            const el = document.getElementById('trendColors');
+            if (!el) return;
+            el.innerHTML = colors.map(c => `
+                <div style="text-align: center; cursor: pointer;" onclick="alert('${c.name}: ${c.hex}')">
+                    <div style="width: 100%; aspect-ratio: 1; background: ${c.hex}; border-radius: 8px; border: 2px solid var(--border); margin-bottom: 8px;"></div>
+                    <p style="margin: 0; font-size: 11px; font-weight: 600; color: var(--text);">${c.name}</p>
+                    <p style="margin: 4px 0 0; font-size: 10px; color: var(--text-light); font-family: monospace;">${c.hex}</p>
+                </div>
+            `).join('');
+        }
+
+        function copyCode() {
+            const textarea = document.querySelector('#modal-tailwind textarea');
+            if (textarea) {
+                textarea.select();
+                document.execCommand('copy');
+                alert('✓ Kopyalandı!');
+            }
+        }
+
+        function askColbot() {
+            const input = document.getElementById('colbotInput').value;
+            if (!input) return;
+            
+            const chat = document.getElementById('colbotChat');
+            let user = document.createElement('div');
+            user.style.cssText = 'padding: 12px; background: var(--surface); border-radius: 8px; align-self: flex-end; max-width: 70%;';
+            user.innerHTML = `<p style="margin: 0; color: var(--text); font-size: 13px;">${input}</p>`;
+            chat.appendChild(user);
+
+            setTimeout(() => {
+                let bot = document.createElement('div');
+                bot.style.cssText = 'padding: 12px; background: rgba(102, 126, 234, 0.2); border-radius: 8px;';
+                bot.innerHTML = `<p style="margin: 0; color: var(--accent); font-weight: 600; margin-bottom: 4px;">🤖 COLBOT</p><p style="margin: 0; color: var(--text); font-size: 13px;">Harika soru! Renk seçimi tasarımın temelidir. Paletini oluştururken hedef kitlenizi düşün, 2-3 ana renk seç ve kontrastı kontrol et. 🎨</p>`;
+                chat.appendChild(bot);
+                chat.scrollTop = chat.scrollHeight;
+            }, 500);
+
+            document.getElementById('colbotInput').value = '';
+        }
+    </script>
+</body>
+</html>
